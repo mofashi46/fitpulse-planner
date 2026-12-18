@@ -3,13 +3,15 @@
 FitPulse Planner 是一个本地优先、无需账号、离线可用的健身与身材管理 Android 应用。它以原 React + TypeScript 网页版 FitPulse Planner 为核心，用原生 Kotlin + Jetpack Compose 重写，并补齐了首次引导、饮食、训练、周报、身体数据、资料目标与备份迁移等完整闭环。云端多模态食物识别为可选增强功能：未配置或关闭时，应用仍可完全离线使用。
 
 - 应用包名：`com.fitpulse.planner`
-- 版本：`1.4.0`（versionCode `5`）
+- 版本：`1.4.1`（versionCode `6`）
 - 最低系统：Android 8.0（API 26）
 - 目标系统：Android 15（API 35）
-- 当前版本：v1.4.0 正式版（Release 签名，可直接侧载安装）
+- 当前版本：v1.4.1 正式版（Release 签名，可直接侧载安装）
 - 项目仓库：https://github.com/mofashi46/fitpulse-planner
 - 作者邮箱：szykwok@foxmail.com
 
+> **v1.4.1（正式版）**：修复 DeepSeek 云端识别接口配置，旧版误填的 `platform.deepseek.com` 会自动迁移为 `api.deepseek.com` 并保留 API Key；完善云端错误解析，区分余额不足、限流、鉴权失败、接口地址错误与服务商网页拦截页，并对错误信息中的敏感内容脱敏；修复小屏手机上训练页「添加动作」「分化模板」「复制昨日训练」等按钮文字被截断，同时优化饮食页与今日页快捷按钮的换行布局。
+>
 > **v1.4.0（正式版）**：今日页精简为固定占满屏幕、不需要下滑的布局（删除饮水、体重、今日完成与三大营养素区块），日期条用 `√` 标记当天完成训练；顶栏品牌图标换成角色应用图标并移除「离线版」标记；应用图标改为纯白底色并让面部整体落入安全区；训练动作库扩充到 96 个，删除「训练备忘」；周报删除「最新身体围度」；首次打开显示《使用必读》；「我的 → 关于」新增检查更新（GitHub Release + 系统安装器确认）；新增九套颜色主题与本地图片背景；Release 构建使用正式签名证书。
 >
 > **v1.3.0**：新增可选云端多模态食物识别（OpenAI 兼容 HTTPS Chat Completions 接口），拍照或相册选图后可自动识别食物并估算份量、热量、蛋白质、碳水与脂肪，保留手动改份量、删除误识别项和补充食物的入口。API Key 由 Android Keystore 加密保存在本机，不写入备份。
@@ -89,14 +91,16 @@ FitPulse Planner 是一个本地优先、无需账号、离线可用的健身与
 - 使用必读：可随时在「我的 → 关于 → 使用必读」重新打开首次打开时的说明
 - 检查更新：从 GitHub Release 检查新版本，支持下载安装包并调起系统安装器（详见下文「检查更新」）
 
-### 7. 云端多模态食物识别（v1.3.0）
+### 7. 云端多模态食物识别（v1.3.0，v1.4.1 修复）
 - 适配 OpenAI 兼容的 `POST /v1/chat/completions` 多模态接口，请求包含 `model`、`messages`、`image_url` data URL 与低温度参数，不绑定单一服务商
 - 「我的 → 云端识别」支持填写根地址、`/v1` 地址或完整 `/chat/completions` 地址，保存时自动补全
+- DeepSeek 应填写 `https://api.deepseek.com`；旧版误填的 `platform.deepseek.com` 网页平台地址会在读取配置时自动迁移为 API 地址，并保留已加密的 API Key
+- 模型需同时支持图片输入与 JSON 输出；DeepSeek 视觉识别可使用 `deepseek-flash`
 - 仅允许 HTTPS；拒绝明文 HTTP、URL 内账号信息、查询参数 / 片段、路径穿越、控制字符与非法主机端口；请求禁止重定向，响应体上限 2 MB
 - 选择照片后同一 URI 只自动触发一次识别；可手动点击「识别这张照片」重试，重复选图会取消旧任务，避免结果串到新照片
 - 解析模型返回的字符串或分段文本，兼容 Markdown 代码块、前后说明文字与字符串内花括号；最多接收 15 项食物，并对名称、克数、热量与宏量做范围清洗
 - 每个 AI 食物显示估算依据与「AI 估算」标签；记录成功后进入自定义食物库供后续复用，按名称去重且不覆盖用户已有自定义食物
-- 提供未配置、识别中、成功、失败四类状态；错误转为可操作的中文提示，不记录或展示 API Key
+- 提供未配置、识别中、成功、失败四类状态；会解析 OpenAI 兼容错误响应并区分余额不足、限流、鉴权失败、接口地址错误、服务商网页拦截页等情况，错误详情中的令牌与密钥会自动脱敏，不记录或展示 API Key
 
 ### 8. 主题与背景（v1.4.0）
 - 九套颜色主题：默认青绿、薄荷绿、晴空蓝、靛蓝、丁香紫、樱花粉、经典红、暖阳橙、酷炫黑；每套都分别校准了浅色与深色两套色板（主色、容器色、表面色、文字与次级文字色），切换后卡片与文字的对比度保持可读
@@ -109,7 +113,7 @@ FitPulse Planner 是一个本地优先、无需账号、离线可用的健身与
 
 ### 9. 首次使用必读（v1.4.0）
 - 第一次打开应用（或清空全部数据后）会在根级自动弹出《使用必读》底部面板；点击底部按钮关闭后不再自动弹出（记录在 DataStore 的 `user_guide_seen`）
-- 顶部显示应用图标与「FitPulse v1.4.0 · 先了解数据、云端识别与备份」
+- 顶部显示应用图标与「FitPulse v1.4.1 · 先了解数据、云端识别与备份」
 - 可随时通过「我的 → 关于 → 使用必读」再次打开
 
 ### 10. 检查更新（v1.4.0）
@@ -145,7 +149,7 @@ app/src/main/java/com/fitpulse/planner/
 │   ├── Library.kt               # 内置动作（96 种）、食物（56 种）、模板（4 套）
 │   ├── BackupCodec.kt           # 备份编解码、摘要预览、合并、版本与范围校验
 │   ├── MealPhotoStore.kt        # 餐食照片临时文件、FileProvider、EXIF 摆正、压缩与本地读写
-│   ├── CloudFoodProtocol.kt     # 云端接口 URL 校验、请求构造、响应解析、营养换算与清洗
+│   ├── CloudFoodProtocol.kt     # 云端接口 URL 校验与 DeepSeek 地址迁移、请求构造、响应与错误解析、脱敏与清洗
 │   ├── CloudFoodConfigStore.kt  # 云端配置持久化、Keystore AES-GCM 加解密、隐私授权状态
 │   ├── CloudFoodRecognizer.kt   # HTTPS 调用、超时 / 大小限制、鉴权与中文错误映射
 │   ├── ThemeBackgroundStore.kt  # 主题背景图片压缩保存与移除（应用私有目录）
@@ -205,18 +209,18 @@ keyPassword=******
 - 生成新密钥库可用：`keytool -genkeypair -v -keystore fitpulse-release.jks -storetype PKCS12 -alias fitpulse -keyalg RSA -keysize 2048 -validity 10950`。
 - 后续版本必须使用同一个密钥库签名，否则已安装用户无法覆盖升级。
 
-## 四、验证结果（v1.4.0 正式版实际执行）
+## 四、验证结果（v1.4.1 正式版实际执行）
 
 | 项目 | 结果 |
 | --- | --- |
-| `testDebugUnitTest` | BUILD SUCCESSFUL，**91 个测试全部通过**（FitnessMathTest 29 + BackupCodecTest 12 + BackupCodecV120Test 6 + CloudFoodProtocolTest 23 + LibraryTest 8 + UpdateCheckerTest 10 + MealPhotoStoreTest 3），0 failure / 0 error / 0 skipped |
+| `testDebugUnitTest` | BUILD SUCCESSFUL，**101 个测试全部通过**（FitnessMathTest 29 + BackupCodecTest 12 + BackupCodecV120Test 6 + CloudFoodProtocolTest 33 + LibraryTest 8 + UpdateCheckerTest 10 + MealPhotoStoreTest 3），0 failure / 0 error / 0 skipped |
 | `lintDebug` | BUILD SUCCESSFUL，**0 error、4 warning**（2 项为云端配置保存 / 清除时有意使用同步 `commit()` 的 `ApplySharedPref` 提示；1 项为 API 26–27 兼容分支的系统 `ExifInterface` 提示；1 项为 `UpdateDownloader` 中 `SDK_INT >= O` 的 `ObsoleteSdkInt` 冗余判断提示） |
 | `assembleRelease` | BUILD SUCCESSFUL，Release 签名与 `app-release.apk` 打包通过 |
 | APK 签名校验（apksigner） | `Verifies`，APK Signature Scheme v2 通过；签名证书 `CN=mofashi46, OU=FitPulse, O=FitPulse, L=Hefei, ST=Anhui, C=CN`，证书 SHA-256 `F779303374B255E0C5E47F24C5DDB099707798E5631CDA933B5F2888EF54DEE2` |
-| 包信息（aapt2 badging） | `com.fitpulse.planner`，versionCode `5`，versionName `1.4.0`，minSdk 26，targetSdk 35 |
+| 包信息（aapt2 badging） | `com.fitpulse.planner`，versionCode `6`，versionName `1.4.1`，minSdk 26，targetSdk 35 |
 | 权限检查 | `INTERNET`、`POST_NOTIFICATIONS`、`VIBRATE`、`REQUEST_INSTALL_PACKAGES` 与系统自动生成的 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`；**没有** `CAMERA` 权限，未开启明文流量 |
 | 产物大小 | 12,113,717 字节（约 11.55 MiB） |
-| APK SHA-256 | `59328152F96A27342F96AB4BE6EE285184B041919E06F73EB5E01DF05D449BA9` |
+| APK SHA-256 | `F8FC08E1214B3ED75C83210D532F2A616B54BF4F308DB1577983EBFF3B3EDE6C` |
 
 
 ## 五、数据存储与隐私

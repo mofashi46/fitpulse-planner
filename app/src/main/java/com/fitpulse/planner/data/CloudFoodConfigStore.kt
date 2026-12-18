@@ -94,8 +94,14 @@ class CloudFoodConfigStore(context: Context) {
 
     private fun readSettings(): CloudFoodSettings {
         val blob = prefs.getString(KEY_CIPHER, null)
+        val storedUrl = prefs.getString(KEY_BASE_URL, "").orEmpty()
+        val baseUrl = CloudFoodProtocol.migrateStoredEndpoint(storedUrl)
+        if (baseUrl != storedUrl) {
+            // 旧版若保存了 platform.deepseek.com，会在不改动 API Key 的前提下原地迁移。
+            prefs.edit().putString(KEY_BASE_URL, baseUrl).apply()
+        }
         return CloudFoodSettings(
-            baseUrl = prefs.getString(KEY_BASE_URL, "").orEmpty(),
+            baseUrl = baseUrl,
             model = prefs.getString(KEY_MODEL, "").orEmpty(),
             hasApiKey = !blob.isNullOrBlank(),
             enabled = prefs.getBoolean(KEY_ENABLED, false),

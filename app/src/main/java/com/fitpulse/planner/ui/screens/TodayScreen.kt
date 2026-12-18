@@ -393,33 +393,33 @@ private fun TodayQuickActions(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = if (compact) 9.dp else 12.dp, vertical = if (compact) 7.dp else 10.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp)) {
             Button(
                 onClick = onOpenWorkout,
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 7.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = if (compact) 4.dp else 5.dp, vertical = 8.dp),
             ) {
-                Icon(Icons.Outlined.FitnessCenter, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(Icons.Outlined.FitnessCenter, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("去训练", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text("去训练", style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
             FilledTonalButton(
                 onClick = onOpenDiet,
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 7.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = if (compact) 4.dp else 5.dp, vertical = 8.dp),
             ) {
-                Icon(Icons.Outlined.Restaurant, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(Icons.Outlined.Restaurant, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("记饮食", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text("记饮食", style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
             OutlinedButton(
                 onClick = onOpenWeekly,
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 7.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = if (compact) 4.dp else 5.dp, vertical = 8.dp),
             ) {
-                Icon(Icons.Outlined.Insights, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(Icons.Outlined.Insights, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("周复盘", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text("周复盘", style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
         }
     }

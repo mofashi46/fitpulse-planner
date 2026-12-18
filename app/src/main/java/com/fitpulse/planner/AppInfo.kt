@@ -1,7 +1,7 @@
 package com.fitpulse.planner
 
 object AppInfo {
-    const val VERSION_NAME = "1.4.0"
+    const val VERSION_NAME = "1.4.1"
 
     // 项目仓库与作者联系方式，用于「关于」「使用必读」与检查更新。
     const val GITHUB_OWNER = "mofashi46"

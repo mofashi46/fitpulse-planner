@@ -88,14 +88,14 @@ fun CloudFoodSettingsCard(viewModel: FitPulseViewModel) {
             onValueChange = { baseUrl = it.take(300) },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("接口地址（必须 HTTPS）") },
-            placeholder = { Text("https://api.example.com/v1") },
+            placeholder = { Text("https://api.deepseek.com") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             shape = RoundedCornerShape(14.dp),
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            "可填写根地址、/v1 地址或完整的 /chat/completions 地址，保存时会自动补全。",
+            "DeepSeek 请填写 https://api.deepseek.com；platform.deepseek.com 是网页平台地址，不能作为 API 接口。也可填写根地址、/v1 地址或完整的 /chat/completions 地址，保存时会自动补全。",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -106,9 +106,15 @@ fun CloudFoodSettingsCard(viewModel: FitPulseViewModel) {
             onValueChange = { model = it.take(120) },
             modifier = Modifier.fillMaxWidth(),
             label = { Text("模型名称") },
-            placeholder = { Text("填写服务商提供的支持图片输入的模型名") },
+            placeholder = { Text("例如 deepseek-flash 或服务商视觉模型名") },
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "模型必须同时支持图片输入与 JSON 输出；DeepSeek 视觉识别可填写 deepseek-flash。",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(10.dp))
 

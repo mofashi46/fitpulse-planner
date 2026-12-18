@@ -128,6 +128,157 @@ class CloudFoodProtocolTest {
         ).forEach { assertRejectsEndpoint(it) }
     }
 
+    @Test
+    fun normalizeEndpoint_upgradesLegacyDeepSeekPlatformHost() {
+        val expected = "https://api.deepseek.com/v1/chat/completions"
+        listOf(
+            "https://platform.deepseek.com",
+            "https://platform.deepseek.com/",
+            "https://platform.deepseek.com/v1",
+            "https://platform.deepseek.com/v1/",
+            "https://platform.deepseek.com/v1/chat/completions",
+            "  HTTPS://PLATFORM.DEEPSEEK.COM/v1  ",
+        ).forEach { raw ->
+            assertEquals(raw, expected, CloudFoodProtocol.normalizeEndpoint(raw))
+        }
+        assertEquals(
+            "https://api.deepseek.com/chat/completions",
+            CloudFoodProtocol.normalizeEndpoint("https://platform.deepseek.com/chat/completions"),
+        )
+        assertEquals(expected, CloudFoodProtocol.normalizeEndpoint("https://api.deepseek.com"))
+    }
+
+    @Test
+    fun normalizeEndpoint_doesNotRewriteLookalikeHosts() {
+        assertEquals(
+            "https://platform.deepseek.com.evil.example/v1/chat/completions",
+            CloudFoodProtocol.normalizeEndpoint("https://platform.deepseek.com.evil.example/v1"),
+        )
+        assertEquals(
+            "https://api-platform.deepseek.com/v1/chat/completions",
+            CloudFoodProtocol.normalizeEndpoint("https://api-platform.deepseek.com/v1"),
+        )
+    }
+
+    @Test
+    fun migrateStoredEndpoint_onlyUpgradesLegacyDeepSeekHost() {
+        assertEquals(
+            "https://api.deepseek.com/v1/chat/completions",
+            CloudFoodProtocol.migrateStoredEndpoint("https://platform.deepseek.com/v1"),
+        )
+        assertEquals(
+            "https://api.deepseek.com/v1/chat/completions",
+            CloudFoodProtocol.migrateStoredEndpoint(" HTTPS://PLATFORM.DEEPSEEK.COM/v1 "),
+        )
+        val current = "https://api.deepseek.com/v1"
+        assertEquals(current, CloudFoodProtocol.migrateStoredEndpoint(current))
+        val gateway = "https://gateway.example.com/openai/v1"
+        assertEquals(gateway, CloudFoodProtocol.migrateStoredEndpoint(gateway))
+        val malformed = "https://platform.deepseek.com/v1/../admin"
+        assertEquals(malformed, CloudFoodProtocol.migrateStoredEndpoint(malformed))
+        assertEquals("", CloudFoodProtocol.migrateStoredEndpoint(""))
+    }
+
+    @Test
+    fun describeHttpError_keepsSanitizedServerDetail() {
+        val message = CloudFoodProtocol.describeHttpError(
+            401,
+            """{"error":{"message":"Authentication Fails","type":"authentication_error"}}""",
+        )
+        assertTrue(message.contains("API Key 无效或没有调用权限"))
+        assertTrue(message.contains("Authentication Fails"))
+    }
+
+    @Test
+    fun describeHttpError_distinguishesBalanceFromRateLimit() {
+        val balance = CloudFoodProtocol.describeHttpError(
+            402,
+            """{"error":{"message":"Insufficient Balance"}}""",
+        )
+        assertTrue(balance.contains("账户余额不足"))
+        assertTrue(balance.contains("Insufficient Balance"))
+
+        val rateLimit = CloudFoodProtocol.describeHttpError(
+            429,
+            """{"error":{"message":"Rate limit reached"}}""",
+        )
+        assertTrue(rateLimit.contains("请求过于频繁，请稍后重试"))
+        assertFalse(rateLimit.contains("余额不足"))
+
+        val quotaOn429 = CloudFoodProtocol.describeHttpError(
+            429,
+            """{"error":{"message":"insufficient_balance"}}""",
+        )
+        assertTrue(quotaOn429.contains("账户余额不足"))
+    }
+
+    @Test
+    fun describeHttpError_flagsHtmlBlockPageWithDeepSeekHint() {
+        val blocked = CloudFoodProtocol.describeHttpError(
+            429,
+            "<html><body>Error - Request Blocked</body></html>",
+        )
+        assertTrue(blocked.contains("网页防火墙拦截页面"))
+        assertTrue(blocked.contains("https://api.deepseek.com"))
+        assertTrue(blocked.contains("platform.deepseek.com"))
+        assertFalse(blocked.contains("请求过于频繁，请稍后重试"))
+
+        val genericHtml = CloudFoodProtocol.describeHttpError(502, "<html><body>Bad Gateway</body></html>")
+        assertTrue(genericHtml.contains("网页内容而不是 API 数据"))
+        assertTrue(genericHtml.contains("https://api.deepseek.com"))
+    }
+
+    @Test
+    fun describeHttpError_handlesPlainTextFallbackAndEmptyBody() {
+        val plain = CloudFoodProtocol.describeHttpError(502, "upstream unavailable")
+        assertTrue(plain.contains("云端服务暂时不可用，请稍后重试"))
+        assertTrue(plain.contains("服务端提示：upstream unavailable"))
+        assertEquals("云端服务暂时不可用，请稍后重试", CloudFoodProtocol.describeHttpError(503, "   "))
+
+        val rootMessage = CloudFoodProtocol.describeHttpError(404, """{"message":"Model not found"}""")
+        assertTrue(rootMessage.contains("接口地址或模型名称不正确"))
+        assertTrue(rootMessage.contains("Model not found"))
+    }
+
+    @Test
+    fun describeHttpError_redactsSecrets() {
+        val payload = buildJsonObject {
+            put("error", buildJsonObject {
+                put("message", "Bad key sk-abcdef1234567890 / Bearer abc.def.ghi / api_key=topsecret99")
+            })
+        }.toString()
+        val message = CloudFoodProtocol.describeHttpError(401, payload)
+        assertFalse(message.contains("abcdef1234567890"))
+        assertFalse(message.contains("abc.def.ghi"))
+        assertFalse(message.contains("topsecret99"))
+        assertTrue(message.contains("[密钥已隐藏]"))
+        assertTrue(message.contains("Bearer [已隐藏]"))
+        assertTrue(message.contains("api_key=[已隐藏]"))
+    }
+
+    @Test
+    fun describeHttpError_truncatesLongMessageAndNormalizesWhitespace() {
+        val payload = buildJsonObject {
+            put("error", buildJsonObject {
+                put("message", " 第一行\n  第二行 " + "长".repeat(300))
+            })
+        }.toString()
+        val message = CloudFoodProtocol.describeHttpError(500, payload)
+        assertTrue(message.contains("第一行 第二行"))
+        assertTrue(message.contains("…）"))
+        assertFalse(message.contains("\n"))
+        assertTrue(message.length < 260)
+    }
+
+    @Test
+    fun describeHttpError_usesStatusFallbackWhenBodyIsEmpty() {
+        assertEquals("接口地址或模型名称不正确", CloudFoodProtocol.describeHttpError(404, ""))
+        assertEquals("照片体积过大，无法上传识别", CloudFoodProtocol.describeHttpError(413, ""))
+        assertEquals("云端识别超时，请稍后重试", CloudFoodProtocol.describeHttpError(408, ""))
+        assertEquals("请求过于频繁，请稍后重试", CloudFoodProtocol.describeHttpError(429, ""))
+        assertEquals("接口地址发生重定向，请直接填写最终 HTTPS 地址", CloudFoodProtocol.describeHttpError(302, ""))
+    }
+
     // ---------- 2. 请求 JSON ----------
 
     @Test

@@ -1,5 +1,6 @@
 package com.fitpulse.planner.data
 
+import com.fitpulse.planner.AppInfo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,7 +43,7 @@ class CloudFoodRecognizer {
                 setRequestProperty("Authorization", "Bearer ${config.apiKey}")
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 setRequestProperty("Accept", "application/json")
-                setRequestProperty("User-Agent", "FitPulse/1.3.0")
+                setRequestProperty("User-Agent", "FitPulse/${AppInfo.VERSION_NAME}")
                 setFixedLengthStreamingMode(body.size)
             }
         } catch (e: Exception) {
@@ -56,8 +57,12 @@ class CloudFoodRecognizer {
                     .toString(Charsets.UTF_8)
                 CloudFoodProtocol.parseResponse(responseBody)
             } else {
-                runCatching { connection.errorStream?.use { it.readLimited(64_000) } }
-                throw CloudFoodException(httpErrorMessage(code))
+                val errorBody = runCatching {
+                    connection.errorStream?.use { it.readAtMost(MAX_ERROR_BYTES) }
+                        ?.toString(Charsets.UTF_8)
+                        .orEmpty()
+                }.getOrDefault("")
+                throw CloudFoodException(CloudFoodProtocol.describeHttpError(code, errorBody))
             }
         } catch (e: CloudFoodException) {
             throw e
@@ -94,21 +99,23 @@ class CloudFoodRecognizer {
         return output.toByteArray()
     }
 
-    private fun httpErrorMessage(code: Int): String = when (code) {
-        400, 422 -> "云端拒绝了识别请求，请检查模型是否支持图片输入与 JSON 输出"
-        401, 403 -> "API Key 无效或没有调用权限"
-        404 -> "接口地址或模型名称不正确"
-        413 -> "照片体积过大，无法上传识别"
-        408 -> "云端识别超时，请稍后重试"
-        429 -> "请求过于频繁或账户额度不足，请稍后重试"
-        in 300..399 -> "接口地址发生重定向，请直接填写最终 HTTPS 地址"
-        in 500..599 -> "云端服务暂时不可用，请稍后重试"
-        else -> "云端请求失败（HTTP $code）"
+    private fun InputStream.readAtMost(maxBytes: Int): ByteArray {
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        var remaining = maxBytes
+        while (remaining > 0) {
+            val count = read(buffer, 0, minOf(buffer.size, remaining))
+            if (count <= 0) break
+            output.write(buffer, 0, count)
+            remaining -= count
+        }
+        return output.toByteArray()
     }
 
     private companion object {
         const val CONNECT_TIMEOUT_MS = 15_000
         const val READ_TIMEOUT_MS = 60_000
         const val MAX_RESPONSE_BYTES = 2_000_000
+        const val MAX_ERROR_BYTES = 64_000
     }
 }

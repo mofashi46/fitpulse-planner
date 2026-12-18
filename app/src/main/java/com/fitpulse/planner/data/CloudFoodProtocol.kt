@@ -60,6 +60,9 @@ object CloudFoodProtocol {
     private const val MAX_ASSUMPTION_CHARS = 500
     private const val MAX_NOTE_CHARS = 160
     private const val MAX_NAME_CHARS = 60
+    private const val MAX_ERROR_DETAIL_CHARS = 160
+    private const val LEGACY_DEEPSEEK_HOST = "platform.deepseek.com"
+    private const val DEEPSEEK_API_HOST = "api.deepseek.com"
     private val json = Json { ignoreUnknownKeys = true }
 
     private const val SYSTEM_PROMPT =
@@ -95,12 +98,109 @@ object CloudFoodProtocol {
             trimmed.endsWith("/chat/completions") -> trimmed
             else -> "$trimmed/chat/completions"
         }
-        val host = uri.host.lowercase()
+        val rawHost = uri.host.lowercase()
+        val host = if (rawHost == LEGACY_DEEPSEEK_HOST) DEEPSEEK_API_HOST else rawHost
         return try {
             URI("https", null, host, uri.port, finalPath, null, null).toASCIIString()
         } catch (_: Exception) {
             throw IllegalArgumentException("接口地址格式不正确")
         }
+    }
+
+    /** 仅迁移旧版保存在本机的 DeepSeek 网页平台域名；其他有效地址保持原样。 */
+    fun migrateStoredEndpoint(raw: String): String {
+        val input = raw.trim()
+        if (input.isEmpty()) return raw
+        val host = runCatching { URI(input).host?.lowercase() }.getOrNull()
+        if (host != LEGACY_DEEPSEEK_HOST) return raw
+        return runCatching { normalizeEndpoint(input) }.getOrDefault(raw)
+    }
+
+    /** 把 OpenAI 兼容接口的错误响应转换为安全、可理解且不泄露密钥的中文提示。 */
+    fun describeHttpError(code: Int, responseBody: String): String {
+        val trimmedBody = responseBody.trim()
+        val lowerBody = trimmedBody.lowercase()
+        val looksLikeHtml = lowerBody.contains("<html") ||
+            lowerBody.contains("<!doctype html") ||
+            lowerBody.contains("<body")
+        val blockedPage = lowerBody.contains("request blocked")
+        if (looksLikeHtml || blockedPage) {
+            return if (blockedPage) {
+                "接口返回了网页防火墙拦截页面，当前地址可能不是 API 接口。如使用 DeepSeek，请填写 https://api.deepseek.com，不要填写 platform.deepseek.com"
+            } else {
+                "接口返回了网页内容而不是 API 数据，请检查接口地址是否正确；如使用 DeepSeek，请填写 https://api.deepseek.com"
+            }
+        }
+
+        val detail = extractErrorDetail(trimmedBody)
+        val baseMessage = when {
+            code == 402 || (code == 429 && indicatesInsufficientBalance(detail)) ->
+                "账户余额不足，请检查服务商账户额度或充值后重试"
+            code == 429 -> "请求过于频繁，请稍后重试"
+            code == 400 || code == 422 -> "云端拒绝了识别请求，请检查模型是否支持图片输入与 JSON 输出"
+            code == 401 || code == 403 -> "API Key 无效或没有调用权限"
+            code == 404 -> "接口地址或模型名称不正确"
+            code == 413 -> "照片体积过大，无法上传识别"
+            code == 408 -> "云端识别超时，请稍后重试"
+            code in 300..399 -> "接口地址发生重定向，请直接填写最终 HTTPS 地址"
+            code in 500..599 -> "云端服务暂时不可用，请稍后重试"
+            else -> "云端请求失败（HTTP $code）"
+        }
+        return if (detail.isBlank()) baseMessage else "$baseMessage（服务端提示：$detail）"
+    }
+
+    private fun extractErrorDetail(body: String): String {
+        if (body.isBlank()) return ""
+        val parsed = runCatching { json.parseToJsonElement(body) }.getOrNull()
+        val root = parsed as? JsonObject
+            ?: return sanitizeServerDetail(body.take(2_000))
+        val error = root["error"]
+        val rawDetail = when (error) {
+            is JsonObject -> error.stringValue("message")
+                ?: error.stringValue("msg")
+                ?: error.stringValue("detail")
+                ?: error.stringValue("code")
+                ?: error.stringValue("type")
+            is JsonPrimitive -> if (error is JsonNull) null else error.content
+            else -> root.stringValue("message")
+                ?: root.stringValue("detail")
+                ?: root.stringValue("msg")
+        } ?: root.stringValue("message")
+            ?: root.stringValue("detail")
+            ?: root.stringValue("msg")
+            ?: root.stringValue("error")
+        return sanitizeServerDetail(rawDetail.orEmpty())
+    }
+
+    private fun sanitizeServerDetail(raw: String): String {
+        var safe = raw
+            .replace(Regex("[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        safe = Regex("(?i)\\bBearer\\s+[A-Za-z0-9._~+/=-]{4,}").replace(safe, "Bearer [已隐藏]")
+        safe = Regex("(?i)\\b(?:sk|rk|pk)-[A-Za-z0-9_-]{6,}\\b").replace(safe, "[密钥已隐藏]")
+        safe = Regex("(?i)\\b(api[_-]?key|access[_-]?token|token)\\s*[:=]\\s*[^\\s,;\"']+").replace(safe) { match ->
+            "${match.groupValues[1]}=[已隐藏]"
+        }
+        return if (safe.length > MAX_ERROR_DETAIL_CHARS) {
+            safe.take(MAX_ERROR_DETAIL_CHARS).trimEnd() + "…"
+        } else {
+            safe
+        }
+    }
+
+    private fun indicatesInsufficientBalance(detail: String): Boolean {
+        val lower = detail.lowercase()
+        return listOf(
+            "insufficient balance",
+            "insufficient_balance",
+            "insufficient quota",
+            "quota exceeded",
+            "余额不足",
+            "额度不足",
+            "欠费",
+            "账户余额",
+        ).any { it in lower }
     }
 
     fun buildRequestJson(model: String, jpegBytes: ByteArray): String {

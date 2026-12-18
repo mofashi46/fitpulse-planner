@@ -277,40 +277,51 @@ fun WorkoutScreen(
                     Button(
                         onClick = { showExercisePicker = true },
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                     ) {
                         Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(17.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("添加动作", maxLines = 1)
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            "添加动作",
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                        )
                     }
                     FilledTonalButton(
                         onClick = { showTemplatePicker = true },
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                     ) {
                         Icon(Icons.Outlined.ViewAgenda, contentDescription = null, modifier = Modifier.size(17.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("分化模板", maxLines = 1)
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            "分化模板",
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                        )
                     }
-                    OutlinedButton(
-                        onClick = {
-                            val yesterday = app.days[shiftDate(uiState.selectedDate, -1)]
-                            if (yesterday == null || yesterday.exercises.isEmpty()) {
-                                notify("昨天没有可复制的训练计划")
-                            } else if (day.exercises.isEmpty()) {
-                                viewModel.copyYesterdayWorkout()
-                                notify("已复制昨日训练（打卡状态已重置）")
-                            } else {
-                                confirmCopyYesterday = true
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp),
-                    ) {
-                        Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(3.dp))
-                        Text("复制昨日", maxLines = 1)
-                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = {
+                        val yesterday = app.days[shiftDate(uiState.selectedDate, -1)]
+                        if (yesterday == null || yesterday.exercises.isEmpty()) {
+                            notify("昨天没有可复制的训练计划")
+                        } else if (day.exercises.isEmpty()) {
+                            viewModel.copyYesterdayWorkout()
+                            notify("已复制昨日训练（打卡状态已重置）")
+                        } else {
+                            confirmCopyYesterday = true
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                ) {
+                    Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("复制昨日训练", maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 }
                 Spacer(Modifier.height(13.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -551,7 +562,7 @@ private fun ExerciseCard(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             TextButton(
                 onClick = onAddSet,
@@ -560,16 +571,19 @@ private fun ExerciseCard(
             ) {
                 Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(3.dp))
-                Text("加一组")
+                Text("加一组", maxLines = 1)
             }
             TextButton(
                 onClick = { showRestDialog = true },
-                modifier = Modifier.heightIn(min = 48.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 contentPadding = PaddingValues(horizontal = 6.dp),
             ) {
                 Text(
                     if (exercise.restEnabled) "组间休息 ${exercise.restSeconds}s · 调整" else "组间休息：关闭 · 调整",
-                    maxLines = 1,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End,
                 )
             }
         }
