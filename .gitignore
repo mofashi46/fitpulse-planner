@@ -1,0 +1,26 @@
+# Gradle / Android Studio
+.gradle/
+.kotlin/
+.idea/
+build/
+**/build/
+local.properties
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+.DS_Store
+
+# 签名与本地密钥（勿上传）
+keystore.properties
+*.jks
+*.keystore
+
+# 图标制作时的本地临时文件
+crop_a.png
+crop_b.png
+crop_c.png
+face_test.png
+grid_preview.png
+icon_preview.png
+make_icons.ps1
