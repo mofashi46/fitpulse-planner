@@ -271,4 +271,4 @@ keyPassword=******
 
 - 产品功能与算法来源于本项目原有的 FitPulse Planner 网页版（React + TypeScript + Vite）。
 - 设计与同类产品思路参考了若干开源 Android 健身项目，但**未复制任何第三方源码**，当前代码均为原创实现。
-- 本项目尚未添加开源许可证；如需允许他人复用代码，请先补充 `LICENSE` 文件。
+
