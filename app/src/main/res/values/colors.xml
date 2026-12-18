@@ -1,0 +1,4 @@
+<resources>
+    <!-- 启动器底色保持纯白，避免角色图标周围出现灰色底板。 -->
+    <color name="launcher_background">#FFFFFF</color>
+</resources>

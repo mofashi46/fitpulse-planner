@@ -1,0 +1,255 @@
+package com.fitpulse.planner.data
+
+import com.fitpulse.planner.model.ExerciseLibraryItem
+import com.fitpulse.planner.model.FoodCategory
+import com.fitpulse.planner.model.FoodLibraryItem
+import com.fitpulse.planner.model.MuscleGroup
+import com.fitpulse.planner.model.ServingOption
+import com.fitpulse.planner.model.TemplateExercise
+import com.fitpulse.planner.model.TemplateSet
+import com.fitpulse.planner.model.WorkoutTemplate
+
+private fun ex(
+    id: String,
+    name: String,
+    englishName: String,
+    group: MuscleGroup,
+    equipment: String,
+    calories: Int,
+    cardio: Boolean = false,
+) = ExerciseLibraryItem(id, name, englishName, group, equipment, calories, cardio)
+
+private fun servings(vararg options: Pair<String, Double>): List<ServingOption> =
+    options.map { ServingOption(it.first, it.second) }
+
+private fun food(
+    id: String,
+    name: String,
+    category: FoodCategory,
+    kcal: Double,
+    protein: Double,
+    carbs: Double,
+    fat: Double,
+    serving: Double,
+    hint: String? = null,
+    options: List<ServingOption> = emptyList(),
+) = FoodLibraryItem(
+    id, name, category, kcal, protein, carbs, fat, serving, hint,
+    servingOptions = options.ifEmpty { listOf(ServingOption("1份", serving)) },
+)
+
+object Library {
+    val exercises: List<ExerciseLibraryItem> = listOf(
+        // ---------- 胸部 (12) ----------
+        ex("ex-bench-press", "杠铃平板卧推", "Barbell Bench Press", MuscleGroup.CHEST, "杠铃", 14),
+        ex("ex-incline-db-press", "上斜哑铃卧推", "Incline Dumbbell Press", MuscleGroup.CHEST, "哑铃", 13),
+        ex("ex-cable-fly", "龙门架绳索夹胸", "Cable Chest Fly", MuscleGroup.CHEST, "绳索", 10),
+        ex("ex-dips", "双杠臂屈伸（胸肌侧重）", "Chest Dips", MuscleGroup.CHEST, "自重/负重", 12),
+        ex("ex-incline-bb-press", "上斜杠铃卧推", "Incline Barbell Bench Press", MuscleGroup.CHEST, "杠铃", 14),
+        ex("ex-decline-bb-press", "下斜杠铃卧推", "Decline Barbell Bench Press", MuscleGroup.CHEST, "杠铃", 13),
+        ex("ex-machine-chest-press", "器械坐姿推胸", "Machine Chest Press", MuscleGroup.CHEST, "器械", 11),
+        ex("ex-db-fly", "哑铃平板飞鸟", "Dumbbell Flat Fly", MuscleGroup.CHEST, "哑铃", 9),
+        ex("ex-pec-deck", "蝴蝶机夹胸", "Pec Deck Fly", MuscleGroup.CHEST, "器械", 9),
+        ex("ex-push-up", "标准俯卧撑", "Push-Up", MuscleGroup.CHEST, "自重", 8),
+        ex("ex-incline-push-up", "上斜俯卧撑", "Incline Push-Up", MuscleGroup.CHEST, "自重", 6),
+        ex("ex-db-pullover", "哑铃仰卧上拉", "Dumbbell Pullover", MuscleGroup.CHEST, "哑铃", 10),
+        // ---------- 背部 (13) ----------
+        ex("ex-pull-up", "引体向上", "Pull-Ups", MuscleGroup.BACK, "单杠", 13),
+        ex("ex-lat-pulldown", "高位下拉", "Lat Pulldown", MuscleGroup.BACK, "器械", 11),
+        ex("ex-barbell-row", "杠铃俯身划船", "Barbell Bent-Over Row", MuscleGroup.BACK, "杠铃", 14),
+        ex("ex-seated-row", "坐姿器械划船", "Seated Cable Row", MuscleGroup.BACK, "绳索", 11),
+        ex("ex-deadlift", "传统硬拉", "Conventional Deadlift", MuscleGroup.BACK, "杠铃", 18),
+        ex("ex-assisted-pull-up", "辅助引体向上", "Assisted Pull-Up", MuscleGroup.BACK, "器械", 10),
+        ex("ex-chin-up", "反手引体向上", "Chin-Up", MuscleGroup.BACK, "单杠", 13),
+        ex("ex-reverse-pulldown", "反手高位下拉", "Reverse-Grip Lat Pulldown", MuscleGroup.BACK, "器械", 11),
+        ex("ex-straight-arm-pulldown", "直臂下压", "Straight-Arm Pulldown", MuscleGroup.BACK, "绳索", 9),
+        ex("ex-single-arm-db-row", "单臂哑铃划船", "Single-Arm Dumbbell Row", MuscleGroup.BACK, "哑铃", 12),
+        ex("ex-t-bar-row", "T 杠划船", "T-Bar Row", MuscleGroup.BACK, "杠铃", 14),
+        ex("ex-chest-supported-row", "胸托器械划船", "Chest-Supported Row", MuscleGroup.BACK, "器械", 11),
+        ex("ex-inverted-row", "反向划船", "Inverted Row", MuscleGroup.BACK, "单杠", 10),
+        // ---------- 腿部与臀部 (20) ----------
+        ex("ex-squat", "杠铃深蹲", "Barbell Back Squat", MuscleGroup.LEGS, "杠铃", 18),
+        ex("ex-rdl", "罗马尼亚硬拉", "Romanian Deadlift", MuscleGroup.LEGS, "杠铃/哑铃", 15),
+        ex("ex-leg-press", "倒蹬腿举", "Leg Press", MuscleGroup.LEGS, "器械", 14),
+        ex("ex-bulgarian-split", "保加利亚分腿蹲", "Bulgarian Split Squat", MuscleGroup.LEGS, "哑铃", 14),
+        ex("ex-leg-curl", "俯卧腿弯举", "Lying Leg Curl", MuscleGroup.LEGS, "器械", 9),
+        ex("ex-calf-raise", "站姿提踵", "Standing Calf Raise", MuscleGroup.LEGS, "器械", 8),
+        ex("ex-front-squat", "杠铃前蹲", "Barbell Front Squat", MuscleGroup.LEGS, "杠铃", 18),
+        ex("ex-hack-squat", "哈克深蹲", "Hack Squat", MuscleGroup.LEGS, "器械", 15),
+        ex("ex-smith-squat", "史密斯深蹲", "Smith Machine Squat", MuscleGroup.LEGS, "器械", 16),
+        ex("ex-goblet-squat", "哑铃高脚杯深蹲", "Goblet Squat", MuscleGroup.LEGS, "哑铃", 12),
+        ex("ex-bodyweight-lunge", "徒手弓步蹲", "Bodyweight Lunge", MuscleGroup.LEGS, "自重", 9),
+        ex("ex-walking-lunge", "哑铃行走弓步", "Dumbbell Walking Lunge", MuscleGroup.LEGS, "哑铃", 13),
+        ex("ex-step-up", "哑铃登阶", "Dumbbell Step-Up", MuscleGroup.LEGS, "哑铃", 12),
+        ex("ex-leg-extension", "坐姿腿屈伸", "Leg Extension", MuscleGroup.LEGS, "器械", 9),
+        ex("ex-seated-leg-curl", "坐姿腿弯举", "Seated Leg Curl", MuscleGroup.LEGS, "器械", 9),
+        ex("ex-hip-thrust", "杠铃臀推", "Barbell Hip Thrust", MuscleGroup.LEGS, "杠铃", 13),
+        ex("ex-glute-bridge", "臀桥", "Glute Bridge", MuscleGroup.LEGS, "自重", 7),
+        ex("ex-hip-abduction", "器械髋外展", "Hip Abduction Machine", MuscleGroup.LEGS, "器械", 7),
+        ex("ex-sumo-deadlift", "相扑硬拉", "Sumo Deadlift", MuscleGroup.LEGS, "杠铃", 18),
+        ex("ex-seated-calf-raise", "坐姿提踵", "Seated Calf Raise", MuscleGroup.LEGS, "器械", 7),
+        // ---------- 肩部 (11) ----------
+        ex("ex-ohp", "站姿/坐姿推举", "Overhead Press", MuscleGroup.SHOULDERS, "杠铃/哑铃", 12),
+        ex("ex-lateral-raise", "哑铃侧平举", "Dumbbell Lateral Raise", MuscleGroup.SHOULDERS, "哑铃", 9),
+        ex("ex-face-pull", "绳索面拉", "Face Pull", MuscleGroup.SHOULDERS, "绳索", 8),
+        ex("ex-db-shoulder-press", "坐姿哑铃推举", "Seated Dumbbell Press", MuscleGroup.SHOULDERS, "哑铃", 12),
+        ex("ex-arnold-press", "阿诺德推举", "Arnold Press", MuscleGroup.SHOULDERS, "哑铃", 12),
+        ex("ex-machine-shoulder-press", "器械推肩", "Machine Shoulder Press", MuscleGroup.SHOULDERS, "器械", 11),
+        ex("ex-front-raise", "哑铃前平举", "Dumbbell Front Raise", MuscleGroup.SHOULDERS, "哑铃", 8),
+        ex("ex-reverse-fly", "俯身反向飞鸟", "Bent-Over Reverse Fly", MuscleGroup.SHOULDERS, "哑铃", 8),
+        ex("ex-cable-lateral-raise", "绳索侧平举", "Cable Lateral Raise", MuscleGroup.SHOULDERS, "绳索", 9),
+        ex("ex-upright-row", "直立划船", "Upright Row", MuscleGroup.SHOULDERS, "杠铃/绳索", 10),
+        ex("ex-shrug", "哑铃耸肩", "Dumbbell Shrug", MuscleGroup.SHOULDERS, "哑铃", 8),
+        // ---------- 手臂 (12) ----------
+        ex("ex-barbell-curl", "杠铃/哑铃弯举", "Bicep Curl", MuscleGroup.ARMS, "哑铃/杠铃", 8),
+        ex("ex-tricep-pushdown", "绳索下压", "Tricep Rope Pushdown", MuscleGroup.ARMS, "绳索", 8),
+        ex("ex-alt-db-curl", "哑铃交替弯举", "Alternating Dumbbell Curl", MuscleGroup.ARMS, "哑铃", 8),
+        ex("ex-hammer-curl", "锤式弯举", "Hammer Curl", MuscleGroup.ARMS, "哑铃", 8),
+        ex("ex-preacher-curl", "牧师凳弯举", "Preacher Curl", MuscleGroup.ARMS, "器械/哑铃", 8),
+        ex("ex-cable-curl", "绳索弯举", "Cable Curl", MuscleGroup.ARMS, "绳索", 8),
+        ex("ex-reverse-curl", "反手弯举", "Reverse Curl", MuscleGroup.ARMS, "曲杠", 8),
+        ex("ex-close-grip-bench", "窄距卧推", "Close-Grip Bench Press", MuscleGroup.ARMS, "杠铃", 12),
+        ex("ex-skull-crusher", "仰卧臂屈伸", "Skull Crusher", MuscleGroup.ARMS, "曲杠/哑铃", 9),
+        ex("ex-overhead-rope-ext", "过顶绳索臂屈伸", "Overhead Rope Extension", MuscleGroup.ARMS, "绳索", 8),
+        ex("ex-db-overhead-ext", "哑铃颈后臂屈伸", "Dumbbell Overhead Extension", MuscleGroup.ARMS, "哑铃", 8),
+        ex("ex-triceps-dips", "双杠臂屈伸（三头侧重）", "Triceps Dips", MuscleGroup.ARMS, "双杠", 12),
+        // ---------- 核心 (13) ----------
+        ex("ex-hanging-leg-raise", "悬垂举腿", "Hanging Leg Raise", MuscleGroup.CORE, "单杠", 9),
+        ex("ex-plank", "平板支撑（按分钟）", "Plank", MuscleGroup.CORE, "自重", 7, true),
+        ex("ex-crunch", "卷腹", "Crunch", MuscleGroup.CORE, "自重", 6),
+        ex("ex-bicycle-crunch", "自行车卷腹", "Bicycle Crunch", MuscleGroup.CORE, "自重", 7),
+        ex("ex-russian-twist", "俄罗斯转体", "Russian Twist", MuscleGroup.CORE, "药球/哑铃", 7),
+        ex("ex-dead-bug", "死虫式", "Dead Bug", MuscleGroup.CORE, "自重", 6),
+        ex("ex-bird-dog", "鸟狗式", "Bird Dog", MuscleGroup.CORE, "自重", 5),
+        ex("ex-side-plank", "侧平板支撑（按分钟）", "Side Plank", MuscleGroup.CORE, "自重", 5, true),
+        ex("ex-ab-rollout", "健腹轮", "Ab Wheel Rollout", MuscleGroup.CORE, "健腹轮", 9),
+        ex("ex-cable-crunch", "绳索卷腹", "Cable Crunch", MuscleGroup.CORE, "绳索", 8),
+        ex("ex-lying-leg-raise", "仰卧抬腿", "Lying Leg Raise", MuscleGroup.CORE, "自重", 7),
+        ex("ex-mountain-climber", "登山跑（按分钟）", "Mountain Climber", MuscleGroup.CORE, "自重", 9, true),
+        ex("ex-pallof-press", "帕洛夫抗旋转推举", "Pallof Press", MuscleGroup.CORE, "绳索", 7),
+        // ---------- 有氧 (15) ----------
+        ex("ex-incline-walk", "跑步机爬坡有氧", "Incline Treadmill Walk", MuscleGroup.CARDIO, "跑步机", 8, true),
+        ex("ex-hiit-bike", "动感单车 HIIT", "HIIT Cycling", MuscleGroup.CARDIO, "单车", 11, true),
+        ex("ex-rowing", "划船机稳态有氧", "Rowing Machine", MuscleGroup.CARDIO, "划船机", 10, true),
+        ex("ex-treadmill-jog", "跑步机慢跑", "Treadmill Jog", MuscleGroup.CARDIO, "跑步机", 10, true),
+        ex("ex-steady-bike", "单车稳态有氧", "Steady-State Bike", MuscleGroup.CARDIO, "动感单车", 8, true),
+        ex("ex-elliptical", "椭圆机", "Elliptical Trainer", MuscleGroup.CARDIO, "椭圆机", 9, true),
+        ex("ex-stair-climber", "楼梯机 / 爬楼机", "Stair Climber", MuscleGroup.CARDIO, "楼梯机", 10, true),
+        ex("ex-jump-rope", "跳绳", "Jump Rope", MuscleGroup.CARDIO, "跳绳", 12, true),
+        ex("ex-rowing-intervals", "划船机间歇", "Rowing Intervals", MuscleGroup.CARDIO, "划船机", 12, true),
+        ex("ex-jumping-jack", "开合跳", "Jumping Jacks", MuscleGroup.CARDIO, "自重", 9, true),
+        ex("ex-high-knees", "高抬腿跑（按分钟）", "High Knees", MuscleGroup.CARDIO, "自重", 10, true),
+        ex("ex-burpee", "波比跳（按分钟）", "Burpee", MuscleGroup.CARDIO, "自重", 13, true),
+        ex("ex-battle-rope", "战绳", "Battle Ropes", MuscleGroup.CARDIO, "战绳", 11, true),
+        ex("ex-swimming", "自由泳/蛙泳（按分钟）", "Swimming", MuscleGroup.CARDIO, "泳池", 10, true),
+        ex("ex-kettlebell-swing", "壶铃摆动", "Kettlebell Swing", MuscleGroup.CARDIO, "壶铃", 12),
+    )
+
+    val foods: List<FoodLibraryItem> = listOf(
+        // 优质蛋白与家常菜
+        food("food-chicken-breast", "鸡胸肉（熟/水煮）", FoodCategory.PROTEIN, 133.0, 27.0, 0.0, 2.6, 150.0, "约1块中等鸡胸肉 150g", servings("1块" to 150.0, "半块" to 75.0)),
+        food("food-beef-lean", "牛里脊 / 瘦牛肉", FoodCategory.PROTEIN, 150.0, 24.0, 0.0, 5.5, 150.0, options = servings("1份" to 150.0, "一小份" to 100.0)),
+        food("food-egg-whole", "全鸡蛋（水煮）", FoodCategory.PROTEIN, 143.0, 12.6, 1.1, 9.5, 100.0, "1颗全蛋约 50g", servings("1颗" to 50.0, "2颗" to 100.0)),
+        food("food-egg-white", "纯鸡蛋白", FoodCategory.PROTEIN, 52.0, 11.0, 0.7, 0.2, 105.0, "1个蛋白约 35g", servings("1个" to 35.0, "3个" to 105.0)),
+        food("food-salmon", "三文鱼（鲜）", FoodCategory.PROTEIN, 208.0, 20.0, 0.0, 13.4, 120.0, "1块约 120g"),
+        food("food-shrimp", "基围虾仁", FoodCategory.PROTEIN, 85.0, 18.6, 0.8, 0.8, 150.0, "1份约 150g"),
+        food("food-greek-yogurt", "无糖希腊酸奶", FoodCategory.PROTEIN, 62.0, 10.0, 3.6, 0.4, 150.0, "1杯约 150g", servings("1小杯" to 100.0, "1杯" to 150.0)),
+        food("food-milk-skim", "脱脂纯牛奶", FoodCategory.PROTEIN, 35.0, 3.4, 5.0, 0.2, 250.0, "1盒约 250ml", servings("1盒" to 250.0, "半盒" to 125.0)),
+        food("food-pork-loin", "猪里脊（瘦）", FoodCategory.PROTEIN, 143.0, 20.2, 1.5, 6.2, 150.0, "1份约 150g"),
+        food("food-tofu", "北豆腐 / 老豆腐", FoodCategory.PROTEIN, 116.0, 12.2, 4.2, 6.4, 150.0, "半盒约 150g"),
+        food("food-edamame", "毛豆（去壳可食部）", FoodCategory.PROTEIN, 121.0, 11.9, 8.9, 5.2, 100.0, "1小碗约 100g"),
+        food("food-tea-egg", "茶叶蛋", FoodCategory.PROTEIN, 151.0, 12.8, 1.5, 10.0, 55.0, "1颗约 55g", servings("1颗" to 55.0, "2颗" to 110.0)),
+        food("food-chicken-leg", "烤鸡腿（可食部估算）", FoodCategory.PROTEIN, 190.0, 24.0, 0.0, 10.0, 120.0, "1只约 120g"),
+        // 中式主食与快餐
+        food("food-oats", "即食/传统燕麦片（干重）", FoodCategory.CARB, 389.0, 16.9, 66.3, 6.9, 50.0, "常见早餐份量 40–60g", servings("1小份" to 40.0, "1份" to 50.0, "1大份" to 60.0)),
+        food("food-white-rice", "白米饭（熟）", FoodCategory.CARB, 130.0, 2.7, 28.2, 0.3, 180.0, "1小碗约 150–200g", servings("半碗" to 100.0, "1小碗" to 150.0, "1碗" to 200.0)),
+        food("food-brown-rice", "糙米/杂粮饭（熟）", FoodCategory.CARB, 112.0, 2.6, 23.5, 0.9, 180.0, options = servings("1小碗" to 150.0, "1碗" to 200.0)),
+        food("food-sweet-potato", "蒸红薯 / 紫薯", FoodCategory.CARB, 90.0, 2.0, 20.7, 0.1, 200.0, "1个中等约 200g", servings("1个" to 200.0, "半个" to 100.0)),
+        food("food-potato", "蒸土豆", FoodCategory.CARB, 77.0, 2.0, 17.0, 0.1, 200.0, "1个中等约 200g"),
+        food("food-whole-wheat-bread", "全麦吐司面包", FoodCategory.CARB, 247.0, 10.5, 43.0, 3.4, 70.0, "2片约 70g", servings("1片" to 35.0, "2片" to 70.0)),
+        food("food-corn", "甜玉米（可食部）", FoodCategory.CARB, 96.0, 3.4, 21.0, 1.5, 180.0, "1根约 180g", servings("半根" to 90.0, "1根" to 180.0)),
+        food("food-mantou", "白馒头", FoodCategory.CARB, 223.0, 7.0, 47.0, 1.1, 100.0, "1个约 100g", servings("半个" to 50.0, "1个" to 100.0)),
+        food("food-noodles", "煮面条（熟重）", FoodCategory.CARB, 110.0, 3.5, 22.5, 0.6, 200.0, "1碗约 200g", servings("1小碗" to 150.0, "1碗" to 200.0, "1大碗" to 300.0)),
+        food("food-congee", "白粥 / 小米粥（估算）", FoodCategory.CARB, 46.0, 1.1, 9.9, 0.3, 300.0, "1碗约 300g", servings("1小碗" to 200.0, "1碗" to 300.0)),
+        food("food-dumpling", "猪肉白菜水饺（熟）", FoodCategory.CARB, 218.0, 10.0, 26.0, 8.0, 200.0, "约10个 200g", servings("8个" to 160.0, "10个" to 200.0, "15个" to 300.0)),
+        food("food-baozi", "鲜肉包", FoodCategory.CARB, 227.0, 8.0, 30.0, 8.0, 100.0, "1个约 100g", servings("1个" to 100.0, "2个" to 200.0)),
+        food("food-jianbing", "煎饼果子（估算）", FoodCategory.CARB, 230.0, 8.0, 30.0, 9.0, 250.0, "1套约 250g"),
+        food("food-braised-chicken-rice", "黄焖鸡米饭（连饭估算）", FoodCategory.CARB, 150.0, 9.0, 16.0, 5.5, 500.0, "1份约 500g", servings("1小份" to 400.0, "1份" to 500.0)),
+        food("food-malatang", "麻辣烫（均衡搭配估算）", FoodCategory.CARB, 90.0, 6.0, 8.0, 4.0, 500.0, "1碗约 500g，按实际食材调整"),
+        food("food-beef-noodle", "牛肉拉面（连汤估算）", FoodCategory.CARB, 110.0, 6.0, 16.0, 2.8, 500.0, "1碗约 500g"),
+        food("food-gaifan", "常见盖浇饭（估算）", FoodCategory.CARB, 160.0, 8.0, 20.0, 5.0, 500.0, "1份约 500g"),
+        food("food-onigiri", "便利店饭团", FoodCategory.CARB, 170.0, 5.0, 30.0, 3.0, 120.0, "1个约 120g"),
+        food("food-sandwich", "鸡胸三明治", FoodCategory.CARB, 210.0, 13.0, 23.0, 7.0, 140.0, "1份约 140g"),
+        food("food-instant-noodles", "方便面（面饼干重）", FoodCategory.CARB, 473.0, 9.5, 62.0, 21.0, 100.0, "1包约 100g"),
+        // 脂肪与蔬果
+        food("food-avocado", "牛油果", FoodCategory.FAT, 160.0, 2.0, 8.5, 14.7, 70.0, "半颗约 70g", servings("半颗" to 70.0, "1颗" to 140.0)),
+        food("food-almonds", "原味巴旦木 / 杏仁", FoodCategory.FAT, 579.0, 21.2, 21.6, 49.9, 20.0, "1小把约 15–20g", servings("1小把" to 20.0, "1袋" to 25.0)),
+        food("food-olive-oil", "特级初榨橄榄油", FoodCategory.FAT, 884.0, 0.0, 0.0, 100.0, 10.0, "1汤匙约 10–12g", servings("1茶匙" to 5.0, "1汤匙" to 10.0)),
+        food("food-mixed-nuts", "混合坚果", FoodCategory.FAT, 607.0, 18.0, 20.0, 52.0, 25.0, "1小包约 25g"),
+        food("food-dark-chocolate", "黑巧克力（70%）", FoodCategory.FAT, 598.0, 7.8, 45.9, 42.6, 15.0, "1小块约 15g", servings("1块" to 15.0, "2块" to 30.0)),
+        food("food-broccoli", "西兰花（水煮）", FoodCategory.VEGGIE, 35.0, 2.4, 7.2, 0.4, 150.0, "1份约 150g"),
+        food("food-spinach", "菠菜 / 生菜", FoodCategory.VEGGIE, 23.0, 2.9, 3.6, 0.4, 150.0, "1份约 150g"),
+        food("food-banana", "香蕉（去皮）", FoodCategory.VEGGIE, 89.0, 1.1, 22.8, 0.3, 110.0, "1根中等香蕉约 110g", servings("半根" to 55.0, "1根" to 110.0)),
+        food("food-blueberry", "蓝莓", FoodCategory.VEGGIE, 57.0, 0.7, 14.5, 0.3, 80.0, "1小盒约 80g"),
+        food("food-apple", "苹果（可食部）", FoodCategory.VEGGIE, 52.0, 0.3, 13.8, 0.2, 180.0, "1个约 180g"),
+        food("food-orange", "橙子（可食部）", FoodCategory.VEGGIE, 47.0, 0.9, 11.8, 0.1, 180.0, "1个约 180g"),
+        food("food-tomato", "番茄", FoodCategory.VEGGIE, 18.0, 0.9, 3.9, 0.2, 150.0, "1个约 150g"),
+        food("food-cucumber", "黄瓜", FoodCategory.VEGGIE, 16.0, 0.7, 3.6, 0.1, 150.0, "1根约 150g"),
+        // 补剂、饮品与零食
+        food("food-whey", "分离/浓缩乳清蛋白粉", FoodCategory.SUPPLEMENT, 390.0, 78.0, 8.0, 5.0, 32.0, "1勺约 30–32g", servings("半勺" to 16.0, "1勺" to 32.0)),
+        food("food-protein-bar", "蛋白棒", FoodCategory.SUPPLEMENT, 380.0, 30.0, 40.0, 12.0, 60.0, "1根约 60g"),
+        food("food-soy-milk", "无糖豆浆", FoodCategory.BEVERAGE, 31.0, 3.0, 1.2, 1.6, 300.0, "1杯约 300ml", servings("1小杯" to 250.0, "1杯" to 300.0)),
+        food("food-yogurt-sweet", "原味风味酸奶", FoodCategory.BEVERAGE, 86.0, 3.2, 12.0, 2.7, 180.0, "1杯约 180g"),
+        food("food-coffee-black", "美式黑咖啡（无糖）", FoodCategory.BEVERAGE, 2.0, 0.1, 0.0, 0.0, 250.0, "1杯约 250ml"),
+        food("food-cola-zero", "无糖可乐", FoodCategory.BEVERAGE, 0.4, 0.0, 0.0, 0.0, 330.0, "1罐约 330ml"),
+        food("food-milk-tea", "全糖珍珠奶茶（估算）", FoodCategory.BEVERAGE, 90.0, 1.0, 14.0, 3.5, 500.0, "中杯约 500ml，按糖度调整", servings("中杯" to 500.0, "大杯" to 700.0)),
+        food("food-chips", "原味薯片", FoodCategory.SNACK, 536.0, 7.0, 53.0, 34.0, 50.0, "小包约 50g", servings("小包" to 50.0, "大包" to 100.0)),
+        food("food-fries", "薯条（估算）", FoodCategory.SNACK, 312.0, 3.4, 41.0, 15.0, 100.0, "中份约 100g", servings("小份" to 75.0, "中份" to 100.0, "大份" to 150.0)),
+        food("food-popcorn", "爆米花（原味估算）", FoodCategory.SNACK, 387.0, 12.0, 78.0, 4.0, 30.0, "1小袋约 30g"),
+    )
+
+    val templates: List<WorkoutTemplate> = listOf(
+        WorkoutTemplate(
+            "tpl-push", "推日 · 胸肩三头", "上肢推类肌群力量与围度训练",
+            listOf(MuscleGroup.CHEST, MuscleGroup.SHOULDERS, MuscleGroup.ARMS),
+            listOf(
+                TemplateExercise("ex-bench-press", 120, listOf(TemplateSet(60.0, 10), TemplateSet(70.0, 8), TemplateSet(70.0, 8), TemplateSet(70.0, 8))),
+                TemplateExercise("ex-incline-db-press", 90, listOf(TemplateSet(24.0, 10), TemplateSet(24.0, 10), TemplateSet(24.0, 9))),
+                TemplateExercise("ex-ohp", 90, listOf(TemplateSet(40.0, 10), TemplateSet(40.0, 10), TemplateSet(40.0, 8))),
+                TemplateExercise("ex-lateral-raise", 60, listOf(TemplateSet(10.0, 15), TemplateSet(10.0, 15), TemplateSet(10.0, 15))),
+                TemplateExercise("ex-tricep-pushdown", 60, listOf(TemplateSet(25.0, 12), TemplateSet(25.0, 12), TemplateSet(25.0, 12))),
+            ),
+        ),
+        WorkoutTemplate(
+            "tpl-pull", "拉日 · 背部二头后束", "打造倒三角背部线条与握力",
+            listOf(MuscleGroup.BACK, MuscleGroup.SHOULDERS, MuscleGroup.ARMS),
+            listOf(
+                TemplateExercise("ex-pull-up", 120, listOf(TemplateSet(72.0, 8), TemplateSet(72.0, 8), TemplateSet(72.0, 7))),
+                TemplateExercise("ex-barbell-row", 90, listOf(TemplateSet(60.0, 10), TemplateSet(60.0, 10), TemplateSet(60.0, 10))),
+                TemplateExercise("ex-seated-row", 90, listOf(TemplateSet(50.0, 12), TemplateSet(50.0, 12), TemplateSet(50.0, 12))),
+                TemplateExercise("ex-face-pull", 60, listOf(TemplateSet(20.0, 15), TemplateSet(20.0, 15), TemplateSet(20.0, 15))),
+                TemplateExercise("ex-barbell-curl", 60, listOf(TemplateSet(14.0, 12), TemplateSet(14.0, 12), TemplateSet(14.0, 10))),
+            ),
+        ),
+        WorkoutTemplate(
+            "tpl-legs", "腿日 · 下肢力量与核心", "股四头、腘绳肌、臀部与核心稳定",
+            listOf(MuscleGroup.LEGS, MuscleGroup.CORE),
+            listOf(
+                TemplateExercise("ex-squat", 150, listOf(TemplateSet(80.0, 8), TemplateSet(90.0, 6), TemplateSet(90.0, 6), TemplateSet(90.0, 6))),
+                TemplateExercise("ex-rdl", 120, listOf(TemplateSet(70.0, 10), TemplateSet(70.0, 10), TemplateSet(70.0, 10))),
+                TemplateExercise("ex-bulgarian-split", 90, listOf(TemplateSet(16.0, 10), TemplateSet(16.0, 10), TemplateSet(16.0, 10))),
+                TemplateExercise("ex-leg-curl", 60, listOf(TemplateSet(40.0, 12), TemplateSet(40.0, 12), TemplateSet(40.0, 12))),
+                TemplateExercise("ex-hanging-leg-raise", 60, listOf(TemplateSet(0.0, 15), TemplateSet(0.0, 15), TemplateSet(0.0, 12))),
+            ),
+        ),
+        WorkoutTemplate(
+            "tpl-cut-cardio", "减脂日 · 核心 + 爬坡有氧", "高效率燃脂与核心控制，适合休息日或减脂期",
+            listOf(MuscleGroup.CORE, MuscleGroup.CARDIO),
+            listOf(
+                TemplateExercise("ex-hanging-leg-raise", 60, listOf(TemplateSet(0.0, 15), TemplateSet(0.0, 15), TemplateSet(0.0, 15))),
+                TemplateExercise("ex-plank", 60, listOf(TemplateSet(0.0, 1), TemplateSet(0.0, 1), TemplateSet(0.0, 1))),
+                TemplateExercise("ex-incline-walk", 30, listOf(TemplateSet(0.0, 35))),
+            ),
+        ),
+    )
+}
